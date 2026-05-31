@@ -1,0 +1,753 @@
+/* ============================================
+   FIRST CRACK — Global Styles
+   Dark warm foundation, no library overrides
+   ============================================ */
+
+:root {
+  /* Warm dark palette — bukan pure black */
+  --bg: #060200;
+  --bg-deep: #07050300;
+  --fg: #F5E6C8;
+  --fg-muted: #A0917A;
+  --accent-amber: #BA7517;
+  --accent-amber-light: #EF9F27;
+
+  /* Typography — --font-heading dan --font-body di-inject oleh next/font di layout.tsx */
+  --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+
+  /* Global Design System Padding Tokens */
+  --section-padding-x: 120px;
+  --section-padding-y: 120px;
+}
+
+/* ── Lenis required CSS ─────────────────────────────────────────────────── */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  overflow-x: clip;
+  /* clip prevents horizontal scroll without creating a scroll container — keeps position:sticky working */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+p,
+span,
+a,
+li,
+label,
+input,
+textarea,
+button,
+div {
+  font-family: var(--font-body);
+}
+
+body {
+  min-height: 100vh;
+}
+
+/* Hero canvas container — sticky so GSAP can drive the lift */
+.hero {
+  position: sticky;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  z-index: 20;
+}
+
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Overlay layer for hero text */
+.hero-overlay {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 40px var(--section-padding-x) 20px var(--section-padding-x);
+  pointer-events: none;
+}
+
+.hero-overlay>* {
+  pointer-events: auto;
+}
+
+.nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-logo {
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--fg);
+  text-decoration: none;
+  transition: color 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.nav-logo:hover {
+  color: var(--accent-amber-light); /* Efek glow hangat amber pada logo */
+}
+
+.nav-links {
+  display: flex;
+  gap: 2rem;
+  font-size: 0.85rem;
+}
+
+.nav-links a {
+  color: var(--fg);
+  text-decoration: none;
+  opacity: 0.75;
+  position: relative;
+  display: inline-block;
+  padding: 4px 0;
+  transition: opacity 0.35s cubic-bezier(0.25, 1, 0.5, 1), 
+              transform 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+  will-change: transform, opacity;
+}
+
+/* Garis bawah dekoratif premium yang menggambar keluar dari tengah */
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 0;
+  height: 1.5px;
+  background-color: var(--accent-amber-light);
+  transition: width 0.35s cubic-bezier(0.25, 1, 0.5, 1), 
+              left 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+  will-change: width, left;
+}
+
+.nav-links a:hover {
+  opacity: 1;
+  transform: translateY(-2px); /* Magnetic lift: teks terangkat sedikit ke atas saat ditarik */
+}
+
+.nav-links a:hover::after {
+  width: 100%;
+  left: 0;
+}
+
+/* Mobile Hamburger Toggle Button (Default Hidden on Desktop) */
+.menu-toggle {
+  display: none;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 8px;
+  z-index: 1010;
+  padding: 0;
+  pointer-events: auto;
+}
+
+.menu-toggle .bar {
+  display: block;
+  width: 24px;
+  height: 2px;
+  background-color: var(--fg);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.4s, width 0.4s;
+  will-change: transform, width;
+}
+
+.menu-toggle .bar:last-child {
+  width: 16px; /* Elegant asymmetrical editorial look */
+}
+
+
+
+/* Mobile Full-Screen Glassmorphic Menu Overlay */
+.mobile-menu-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(6, 2, 0, 0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  z-index: 1000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mobile-menu-overlay.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.mobile-menu-content {
+  width: 100%;
+  max-width: 500px;
+  padding: 40px var(--section-padding-x);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  align-items: flex-start;
+}
+
+.mobile-menu-header {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.mobile-menu-close {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--fg);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity 0.3s, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  padding: 10px 0;
+  pointer-events: auto;
+}
+
+.mobile-menu-close:hover,
+.mobile-menu-close:active {
+  opacity: 1;
+  transform: translate3d(-6px, 0, 0);
+}
+
+.mobile-menu-links {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  margin-top: 15vh;
+  width: 100%;
+}
+
+.mobile-menu-links a {
+  font-family: var(--font-heading);
+  font-size: 3rem;
+  color: var(--fg);
+  text-decoration: none;
+  font-weight: 500;
+  opacity: 0;
+  transform: translate3d(-20px, 0, 0);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s, color 0.3s;
+  will-change: transform, opacity;
+  display: block;
+}
+
+/* Stagger entrance animations on open */
+.mobile-menu-overlay.is-open .mobile-menu-links a {
+  opacity: 0.8;
+  transform: translate3d(0, 0, 0);
+}
+
+.mobile-menu-overlay.is-open .mobile-menu-links a:nth-child(1) { transition-delay: 0.1s; }
+.mobile-menu-overlay.is-open .mobile-menu-links a:nth-child(2) { transition-delay: 0.18s; }
+.mobile-menu-overlay.is-open .mobile-menu-links a:nth-child(3) { transition-delay: 0.26s; }
+
+.mobile-menu-links a:hover,
+.mobile-menu-links a:active {
+  color: var(--accent-amber-light);
+  opacity: 1;
+  transform: translate3d(12px, 0, 0);
+}
+
+.mobile-menu-footer {
+  margin-bottom: 5vh;
+  width: 100%;
+}
+
+.mobile-menu-note {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--fg-muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hero-headline {
+  align-self: flex-start;
+  max-width: 64rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  line-height: 1.3;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.hero-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--fg-muted);
+}
+
+.scroll-cue {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: none; /* Mempertahankan Title Case dari HTML */
+}
+
+.scroll-arrow {
+  display: inline-block;
+  color: var(--fg-muted);
+  animation: scroll-cue-float 1.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes scroll-cue-float {
+  0%, 100% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+/* Scroll lock during particle transition */
+html.scroll-locked {
+  overflow: hidden !important;
+  pointer-events: none;
+}
+
+html.scroll-locked .hero-overlay {
+  pointer-events: none;
+}
+
+/* ============================================
+   Animate Text on Scroll & SplitText Masking
+   ============================================ */
+h1.quote,
+h2.quote,
+.quote {
+  font-size: clamp(2rem, 5vw, 52px);
+  font-weight: 500;
+  line-height: 1.2;
+
+  /* Wajib untuk masking SplitText */
+  overflow: hidden;
+
+  /* Tips: beri sedikit padding bawah agar huruf seperti 'g' atau 'y' tidak terpotong saat animasi */
+  padding-bottom: 8px;
+}
+
+/* Tetap pertahankan ini untuk baris teksnya */
+.split-line {
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.18em;
+  /* Memberikan ruang ekstra ke bawah untuk descender seperti huruf 'g', 'p', 'y' */
+  margin-bottom: -0.18em;
+  /* Menarik kembali margin agar jarak baris antar teks tetap presisi */
+}
+
+/* ============================================
+   Discovery Section Layout & Typography (Left-Aligned)
+   ============================================ */
+/* ============================================
+   Cinematic Beans Storytelling Layout & Typography (Modular Wrapper)
+   ============================================ */
+.story-wrapper {
+  background-color: transparent;
+  position: relative;
+  width: 100%;
+  margin-top: -100vh;
+  /* Overlaps seamlessly with Hero */
+  z-index: 6;
+  overflow: hidden;
+}
+
+.discovery-beans-canvas-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  /* Lock height to exactly 100% of visible viewport height (prevents 200vh overflow and rendering displacement) */
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  /* Controlled by GSAP ScrollTrigger */
+}
+
+/* Base style for the vertical sections */
+.discovery-section {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  background: transparent;
+}
+
+.beans-section {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  background: transparent;
+}
+
+.discovery-bg {
+  position: absolute;
+  inset: 0;
+  background-color: #060200;
+  background-image: url('/backgrounds/DISCOVERY.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  z-index: 0;
+  pointer-events: none;
+  will-change: filter, opacity;
+  transform: translate3d(0, 0, 0);
+}
+
+.beans-bg {
+  position: absolute;
+  inset: 0;
+  background-color: #060200;
+  background-image: url('/backgrounds/beans.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  will-change: filter, opacity;
+  transform: translate3d(0, 0, 0);
+}
+
+.aroma-backdrop-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  z-index: 1;
+  pointer-events: none;
+}
+
+@media (max-width: 1199px) {
+  .aroma-backdrop-wrap {
+    height: 100%;
+    /* Cover full natural vertical flow on mobile */
+  }
+}
+
+.discovery-container,
+.beans-container {
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 var(--section-padding-x);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 3;
+  /* Floating above background (0) and aroma particles (1) */
+}
+
+/* Discovery and Beans specific label layout */
+.discovery-label,
+.beans-label {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: #7A6A55;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.discovery-heading {
+  position: relative;
+  width: 100%;
+  max-width: 907px;
+  font-family: var(--font-heading);
+  font-size: clamp(38px, 5.5vw, 80px);
+  font-weight: 500;
+  color: #F5E6C8;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-align: left;
+  margin: 28px 0 0 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.discovery-content-row {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 100%;
+  margin-top: 40px;
+}
+
+.discovery-body {
+  position: relative;
+  width: 100%;
+  max-width: 554px;
+  text-align: left;
+  z-index: 1;
+  pointer-events: none;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.discovery-body p {
+  font-size: 1rem;
+  color: #7A6A55;
+  line-height: 1.7;
+  margin: 0;
+  text-align: left;
+}
+
+/* Beans Section (Stage 2) Layout */
+.beans-container {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  /* Rata bawah untuk menjaga presisi layout desktop */
+  justify-content: space-between;
+  width: 100%;
+  z-index: 3;
+  /* Floating above background (0) and aroma particles (1) */
+}
+
+.beans-heading {
+  max-width: 380px;
+  font-family: var(--font-heading);
+  font-size: clamp(32px, 4vw, 56px);
+  font-weight: 500;
+  color: #F5E6C8;
+  line-height: 1.25;
+  text-align: left;
+  margin: 0;
+}
+
+.beans-left-col {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-width: 380px;
+  width: 100%;
+}
+
+.beans-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  text-align: left;
+}
+
+.beans-body p {
+  font-size: 1.05rem;
+  color: var(--fg-muted);
+  line-height: 1.65;
+  margin: 0;
+  width: 311px;
+  /* Lebar default desktop besar (1920px) */
+  max-width: 311px;
+}
+
+/* ── Responsive Styling ──────────────────────────────────────────────────── */
+@media (max-width: 1440px) {
+  :root {
+    --section-padding-x: 80px;
+  }
+
+  .beans-body p {
+    width: 311px;
+    /* Lebar tepat 311px pada viewport 1440px sesuai spesifikasi */
+    max-width: 311px;
+  }
+}
+
+/* Penyesuaian lebar khusus untuk layar 1200px */
+@media (max-width: 1280px) and (min-width: 1200px) {
+  .beans-body p {
+    width: 260px;
+    /* Lebar proporsional pada viewport 1200px */
+    max-width: 260px;
+  }
+}
+
+/* Tablet Breakpoint (Layar 1199px ke bawah) */
+@media (max-width: 1199px) {
+  :root {
+    --section-padding-x: 60px;
+    --section-padding-y: 80px;
+  }
+
+  /* Responsive Navbar Adjustments */
+  .nav-links {
+    display: none; /* Hide desktop links */
+  }
+
+  .menu-toggle {
+    display: flex; /* Show responsive hamburger */
+  }
+
+  .story-wrapper {
+    margin-top: 0;
+    /* Flows normally on mobile */
+  }
+
+  .discovery-section,
+  .beans-section {
+    min-height: auto;
+    padding: var(--section-padding-y) 0;
+  }
+
+  .discovery-content-row,
+  .beans-container {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 40px;
+  }
+
+  .discovery-heading,
+  .beans-heading {
+    max-width: 100%;
+  }
+
+  .beans-left-col {
+    width: 100%;
+    max-width: 100%;
+    flex-shrink: 1;
+    /* Kembalikan ke normal untuk layout vertikal tablet */
+  }
+
+  .discovery-body {
+    max-width: 100%;
+  }
+
+  .beans-body {
+    width: 100%;
+    max-width: 520px;
+  }
+
+  .beans-body p {
+    width: 100%;
+    max-width: 520px;
+    /* Lebar optimal keterbacaan paragraf di tablet */
+  }
+
+  .discovery-beans-canvas-wrap {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    max-width: 400px !important;
+    height: 320px !important;
+    margin: 40px auto 0 auto;
+    /* Centered in mobile vertical flow */
+    pointer-events: none;
+    opacity: 1 !important;
+    /* Always visible on mobile */
+  }
+}
+
+/* Mobile Breakpoint (Layar 768px ke bawah) */
+@media (max-width: 768px) {
+  :root {
+    --section-padding-x: 32px;
+    --section-padding-y: 60px;
+  }
+
+  .discovery-heading,
+  .beans-heading {
+    margin-top: 24px;
+  }
+
+  .discovery-body {
+    max-width: 100%;
+    margin-top: 32px;
+  }
+
+  .beans-body {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .beans-body p {
+    width: 100%;
+    max-width: 100%;
+    /* Memenuhi kontainer penuh pada mobile */
+  }
+}
+
+@media (max-width: 480px) {
+  :root {
+    --section-padding-x: 20px;
+    --section-padding-y: 40px;
+  }
+}

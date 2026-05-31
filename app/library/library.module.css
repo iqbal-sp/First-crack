@@ -1,0 +1,121 @@
+.librarySection {
+  background-color: #37322F;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--section-padding-y) var(--section-padding-x);
+  color: #F5E6C8;
+  box-sizing: border-box;
+}
+
+.contentWrapper {
+  max-width: 1200px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 64px;
+}
+
+.headingWrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  text-align: center;
+}
+
+.libraryLabel {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: #A0917A;
+  text-transform: uppercase;
+}
+
+.libraryHeading {
+  font-family: var(--font-heading);
+  font-size: clamp(32px, 4.5vw, 56px);
+  font-weight: 500;
+  color: #F5E6C8;
+  line-height: 1.2;
+  max-width: 800px;
+  margin: 0;
+}
+
+.cmsWrapper {
+  width: 100%;
+}
+
+.beanList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+  width: 100%;
+}
+
+.beanCard {
+  background: rgba(245, 230, 200, 0.03);
+  border: 1px solid rgba(245, 230, 200, 0.08);
+  padding: 24px;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: all 0.3s ease;
+}
+
+.beanCard:hover {
+  background: rgba(245, 230, 200, 0.05);
+  border-color: rgba(245, 230, 200, 0.15);
+  transform: translateY(-2px);
+}
+
+.beanName {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  color: #F5E6C8;
+  font-weight: 500;
+}
+
+.beanMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+}
+
+.beanDetails {
+  color: #A0917A;
+}
+
+.beanRoaster {
+  color: #BA7517;
+  font-weight: 500;
+}
+
+.noBeans {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: #A0917A;
+  font-size: 0.95rem;
+  padding: 40px 0;
+}
+
+@media (max-width: 768px) {
+  .librarySection {
+    padding: 80px 24px;
+  }
+  
+  .contentWrapper {
+    gap: 48px;
+  }
+
+  .headingWrapper {
+    gap: 20px;
+  }
+}
